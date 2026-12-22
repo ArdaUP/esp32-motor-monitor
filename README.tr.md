@@ -4,11 +4,15 @@
 
 Küçük bir DC motoru hız aralığı boyunca çalıştırır, her hızda titreşimi ölçer ve pervanenin dengeli olup olmadığını ekranda söyler.
 
+![Dengesiz pervaneyle yapılan taramadan sonra ekran: kırmızı çubukta TARAMA: DENGESİZ yazıyor](docs/screen-sweep-unbalanced.jpg)
+
+*Dengesiz pervaneyle yapılan taramanın sonucu. Noktalar ölçülen titreşim, iki çizgi sağlam sınırlar.*
+
 ![Aynı hız taramasında sağlam ve dengesiz pervanenin titreşim spektrumu](docs/tr/sweep.gif)
 
-*Gerçek ölçüm. Dengesiz pervane motoru her turda bir kez yana iter. Bu yüzden dönme frekansında tek ve yüksek bir tepe oluşur.*
+*Aynı karşılaştırmanın spektrumu, gerçek ölçüm. Dengesiz pervane motoru her turda bir kez yana iter. Bu yüzden dönme frekansında tek ve yüksek bir tepe oluşur.*
 
-> **Kendi motorunla mı kullanacaksın? Önce kalibre et.** Bu depodaki sağlam sınırlar tek bir motora, pervaneye ve montaja aittir. Başka bir düzenekte kendi ölçümünü almadan çıkan sonucun anlamı yoktur. Her biri yaklaşık dört dakikalık iki tarama yeterli: [Kendi motoruna göre kalibre et](#kendi-motoruna-göre-kalibre-et).
+> **Kendi motorunla mı kullanacaksın? Önce kalibre et.** Bu depodaki sağlam sınırlar tek bir motora, pervaneye ve montaja aittir. Başka bir düzenekte kendi ölçümünü almadan çıkan sonucun anlamı yoktur. Her biri yaklaşık üç dakikalık iki tarama yeterli: [Kendi motoruna göre kalibre et](#kendi-motoruna-göre-kalibre-et).
 
 ## Nasıl karar veriyor?
 
@@ -35,10 +39,14 @@ Ekranda son üç ölçümün çoğunluğu gösterilir. Tek bir hatalı ölçüm 
 | Sağlam pervane, %75 güç | 1,3 – 2,6 | NORMAL |
 | Dengesiz pervane, %60 güç | 38 – 47 | DENGESİZ |
 | Dengesiz pervane, %75 güç | 49 – 59 | DENGESİZ |
+| Ekrandan başlatılan tarama, sağlam pervane | en çok 4,2 | NORMAL, 22 kademenin hiçbiri 8 katı geçmedi |
+| Ekrandan başlatılan tarama, dengesiz pervane | en çok 92 | DENGESİZ, 17 kademenin hepsi 8 katı geçti |
+
+**Neden devir başına bir gelen titreşim?** Dengesizlik bu bileşeni dikey eksende yaklaşık 31 dB artırdı. Sağlam pervaneyi söküp takmak ise yalnız 3 dB kadar değiştirdi. Toplam titreşim (RMS) iki pervaneyi eksene göre ancak 2–12 dB ayırabildi.
 
 ## Neyi kanıtlamıyor?
 
-- **Tek motor, tek arıza.** Bir motor, iki pervane ve tek tür dengesizlikle (kanada yapıştırılmış silikon) denendi. Rulman aşınması, gevşeklik gibi arızalar denenmedi.
+- **Tek motor, tek arıza.** Bir motor, iki pervane ve tek tür dengesizlikle (kanada yapıştırılmış sıcak silikon) denendi. Rulman aşınması, gevşeklik gibi arızalar denenmedi.
 - **8 kat sınırı, gösterim verisi görüldükten sonra seçildi.** Bu iki pervaneyi iyi ayırıyor ama bağımsız olarak doğrulanmış bir eşik değil. Grafikteki en yavaş dengesiz kademe (7,9 kat) sınırın hemen altında kalıyor.
 - **Isolation Forest arızayı kaçırdı.** Tek sağlam taramayla eğitildi ve dengesiz taramaya normal dedi. Tüm özniteliklerle z-skoru yakaladı ama 21 sağlam kademenin 9'unda yanlış alarm verdi. En iyi sonucu devir başına bir gelen titreşimin basit oranı verdi. Karşılaştırma `tools/anomaly.py` içinde.
 - **Rezonans bulunamadı.** Titreşim denenen aralıkta hızla birlikte düzgün artıyor. Kirişe vurarak yapılan doğal frekans testi de tutarsız sonuç verdi.
@@ -46,13 +54,15 @@ Ekranda son üç ölçümün çoğunluğu gösterilir. Tek bir hatalı ölçüm 
 ## Parçalar
 
 - ESP32-S3-WROOM-1 **N16R8** kart (16 MB flash, 8 MB octal PSRAM)
-- 130 tipi küçük DC motor ve 3 kanatlı pervane, masaya sıkıştırılmış bir kirişin ucunda
+- 130 tipi küçük DC motor ve 3 kanatlı pervane, masaya sıkıştırılmış, 3D baskı (PETG) bir kirişin ucunda
 - ADXL345 ivmeölçer (SPI), motor yuvasına sabit
 - Kanatları gören, dijital çıkışlı TCRT5000 yansıma sensörü
 - LR7843 MOSFET modülü, UF5408 flyback diyodu, motor için ayrı 5 V 3 A besleme
 - Encoder ve K0 butonlu 2,4" ST7789 320×240 ekran
 
 ## Bağlantılar
+
+![Bağlantı şeması: sensörler, ekran ve motor güç katı](docs/tr/wiring.png)
 
 | Parça | Sinyal → GPIO |
 |---|---|
@@ -110,7 +120,7 @@ Linux ve macOS'ta: `source tools/.venv/bin/activate`. ESP-IDF terminalinden ayr�
 
 **3. Sağlam pervaneyle iki tarama al**
 
-Açık seri monitör varsa kapat ve kart açıldıktan sonra yaklaşık 15 saniye bekle. Motor kendiliğinden çalışır ve %40'tan %100 güce kadar çıkar.
+Açık seri monitör varsa kapat. Ölçüm sırasında karta ve ekrana dokunma, çünkü dokunuş kablolardan ivmeölçere ulaşıyor. Kartı açtıktan sonra yaklaşık 15 saniye bekleyip başlat. Motor kendiliğinden çalışır ve %40'tan %100 güce kadar çıkar.
 
 ```
 python tools/sweep_logger.py --port COM3 --label saglam_1
@@ -153,6 +163,10 @@ Motoru, pervaneyi, montajı ya da sensörün yerini değiştirdiğinde kalibrasy
 ## Kullanım
 
 Sayfalar arasında encoder'ı çevirerek geçilir.
+
+| Sağlam pervane, canlı | Dengesiz pervanenin spektrumu |
+|---|---|
+| ![NORMAL yazan pano sayfası](docs/screen-dashboard.jpg) | ![103 Hz'te tek yüksek tepe gösteren FFT sayfası](docs/screen-fft-unbalanced.jpg) |
 
 | Sayfa | Ne gösterir |
 |---|---|

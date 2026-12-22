@@ -4,11 +4,15 @@
 
 It runs a small DC motor through its speed range, measures the vibration at every speed, and tells you on a screen whether the propeller is balanced.
 
+![The display after a sweep with the unbalanced propeller: the red bar reads TARAMA: DENGESİZ, sweep: unbalanced](docs/screen-sweep-unbalanced.jpg)
+
+*The result after a sweep with an unbalanced propeller. The points are the measured vibration, the two lines are the healthy limits.*
+
 ![Vibration spectrum of a healthy and an unbalanced propeller during the same speed sweep](docs/en/sweep.gif)
 
-*Measured data. An unbalanced propeller pushes the motor sideways once per turn, so one tall peak appears at the rotation frequency.*
+*The same comparison as a spectrum, from measured data. An unbalanced propeller pushes the motor sideways once per turn, so one tall peak appears at the rotation frequency.*
 
-> **Using your own motor? Calibrate first.** The healthy limits stored in this repository belong to one motor, one propeller and one mounting. On any other setup the verdict means nothing until you record your own. It takes two sweeps of about four minutes each: see [Calibrate it for your motor](#calibrate-it-for-your-motor).
+> **Using your own motor? Calibrate first.** The healthy limits stored in this repository belong to one motor, one propeller and one mounting. On any other setup the verdict means nothing until you record your own. It takes two sweeps of about three minutes each: see [Calibrate it for your motor](#calibrate-it-for-your-motor).
 
 ## How it decides
 
@@ -35,10 +39,14 @@ The screen shows the majority of the last three measurements, so a single odd re
 | Healthy propeller, 75% power | 1.3 – 2.6 | NORMAL |
 | Unbalanced propeller, 60% power | 38 – 47 | DENGESİZ (unbalanced) |
 | Unbalanced propeller, 75% power | 49 – 59 | DENGESİZ (unbalanced) |
+| Sweep started from the display, healthy propeller | up to 4.2 | NORMAL, 0 of 22 steps above 8 |
+| Sweep started from the display, unbalanced propeller | up to 92 | DENGESİZ (unbalanced), 17 of 17 steps above 8 |
+
+**Why once per turn?** Imbalance raised this one component by about 31 dB on the vertical axis, while taking a healthy propeller off and refitting it changed it by only about 3 dB. Overall vibration (RMS) separated the two propellers by only 2–12 dB, depending on the axis.
 
 ## What this does not prove
 
-- **One motor, one fault.** It was tested with one motor, two propellers and one kind of unbalance (silicone on a blade). Bearing wear, looseness and other faults were not tested.
+- **One motor, one fault.** It was tested with one motor, two propellers and one kind of unbalance (a drop of hot glue on a blade). Bearing wear, looseness and other faults were not tested.
 - **The 8× limit was chosen after looking at the demo data.** It separates these two propellers well, but it is not an independently validated threshold. In the chart, the slowest unbalanced step (7.9×) falls just under it.
 - **The Isolation Forest missed the fault.** Trained on a single healthy sweep, it called the unbalanced sweep normal. A z-score on all features caught it, but also raised false alarms on 9 of 21 healthy steps. The simple once-per-turn ratio worked best. Compare them with `tools/anomaly.py`.
 - **No resonance was found.** The vibration rises smoothly with speed over the tested range, and tapping the beam to find its natural frequency gave inconsistent results.
@@ -46,13 +54,15 @@ The screen shows the majority of the last three measurements, so a single odd re
 ## Parts
 
 - ESP32-S3-WROOM-1 **N16R8** board (16 MB flash, 8 MB octal PSRAM)
-- Small 130-size DC motor with a 3-blade propeller, on the end of a beam clamped to a table
+- Small 130-size DC motor with a 3-blade propeller, on the end of a 3D-printed (PETG) beam clamped to a table
 - ADXL345 accelerometer (SPI), fixed to the motor mount
 - TCRT5000 reflective sensor with digital output, looking at the blades
 - LR7843 MOSFET module, UF5408 flyback diode, separate 5 V 3 A supply for the motor
 - 2.4" ST7789 320×240 display with rotary encoder and K0 button
 
 ## Wiring
+
+![Wiring diagram: sensors, display and motor power stage](docs/en/wiring.png)
 
 | Part | Signal → GPIO |
 |---|---|
@@ -110,7 +120,7 @@ On Linux or macOS: `source tools/.venv/bin/activate`. Use a separate terminal fr
 
 **3. Record two sweeps with a healthy propeller**
 
-Close any serial monitor and wait about 15 seconds after the board starts. The motor starts by itself and climbs from 40% to 100% power.
+Close any serial monitor, do not touch the board or the display while it measures (the touch reaches the accelerometer through the cables), and wait about 15 seconds after the board starts. The motor starts by itself and climbs from 40% to 100% power.
 
 ```
 python tools/sweep_logger.py --port COM3 --label healthy_1
@@ -153,6 +163,10 @@ Repeat the calibration whenever you change the motor, the propeller, the mountin
 ## Using it
 
 Turn the encoder to move between pages. The screen texts are in Turkish.
+
+| Healthy propeller, live | Spectrum of the unbalanced propeller |
+|---|---|
+| ![Dashboard page reading NORMAL](docs/screen-dashboard.jpg) | ![FFT page with one tall peak at 103 Hz](docs/screen-fft-unbalanced.jpg) |
 
 | Page | Shows |
 |---|---|
