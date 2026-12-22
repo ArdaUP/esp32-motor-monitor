@@ -1,0 +1,15 @@
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+.cache/
+.vscode/
+.venv/
+__pycache__/
+# Your own sweeps stay on your computer; only the three sample sweeps are published
+data/*
+!data/saglam_isk2_20261207_150350/
+!data/saglam_isk3_20261207_152015/
+!data/dengesiz_isk_20261207_151143/
+data/*/*.png
+data/*/log.txt
