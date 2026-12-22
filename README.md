@@ -13,7 +13,7 @@ It runs a small DC motor through its speed range, measures the vibration at ever
 ## How it decides
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[Motor at a set speed] --> B[ADXL345<br>vibration, 3 axes]
   A --> C[TCRT5000<br>speed]
   B --> D[FFT on the ESP32-S3]

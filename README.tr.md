@@ -13,7 +13,7 @@ Küçük bir DC motoru hız aralığı boyunca çalıştırır, her hızda titre
 ## Nasıl karar veriyor?
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[Motor belirli bir hızda] --> B[ADXL345<br>3 eksen titreşim]
   A --> C[TCRT5000<br>devir]
   B --> D[ESP32-S3 üzerinde FFT]
