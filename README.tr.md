@@ -194,6 +194,6 @@ Seri komutlar: `SWEEP`, `STOP`, `STAT`, `IMPACT` (vurma testi) ve `RAW <güç> <
 
 ## Hakkında
 
-Arda Uğuralp'in gömülü sistemler dersi projesi. Manisa Celal Bayar Üniversitesi, Elektrik-Elektronik Mühendisliği. Kod Claude Code yardımıyla yazıldı ve gerçek düzenekte denendi.
+Arda Uğuralp'in gömülü sistemler dersi projesi. Manisa Celal Bayar Üniversitesi, Elektrik-Elektronik Mühendisliği. Gerçek düzenekte denendi.
 
 Lisans: [MIT](LICENSE). Ekran yazı tipi DejaVu Sans Mono'dan üretildi.

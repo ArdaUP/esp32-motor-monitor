@@ -194,6 +194,6 @@ Serial commands: `SWEEP`, `STOP`, `STAT`, `IMPACT` (tap test) and `RAW <duty> <b
 
 ## About
 
-An embedded systems course project by Arda Uğuralp, Electrical-Electronics Engineering, Manisa Celal Bayar University. The code was written with the help of Claude Code and tested on the real rig.
+An embedded systems course project by Arda Uğuralp, Electrical-Electronics Engineering, Manisa Celal Bayar University. Tested on the real rig.
 
 License: [MIT](LICENSE). The display font is generated from DejaVu Sans Mono.
